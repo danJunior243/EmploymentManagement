@@ -1,0 +1,51 @@
+﻿@model EmploymentManagement.BLL.Services.DashboardEmploye
+
+@{
+    ViewData["Title"] = "My dashboard";
+}
+
+<h2 class="mb-4">My dashboard</h2>
+
+<div class="row g-3">
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-body">
+                <h6 class="card-subtitle mb-3 text-muted">Paid leave balance (@DateTime.UtcNow.Year)</h6>
+                <div class="row text-center">
+                    <div class="col"><div class="fs-4">@Model.Solde.DroitAnnuel</div><small class="text-muted">Annual</small></div>
+                    <div class="col"><div class="fs-4">@Model.Solde.JoursPris</div><small class="text-muted">Taken</small></div>
+                    <div class="col"><div class="fs-4">@Model.Solde.JoursEnAttente</div><small class="text-muted">Pending</small></div>
+                    <div class="col"><div class="fs-4 fw-bold">@Model.Solde.JoursRestants</div><small class="text-muted">Remaining</small></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card h-100">
+            <div class="card-body text-center">
+                <div class="fs-2">@Model.DemandesEnAttente</div>
+                <small class="text-muted">Requests awaiting approval</small>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card h-100">
+            <div class="card-body text-center">
+                @if (Model.ProchainConge == null)
+                {
+                    <div class="text-muted">No upcoming leave</div>
+                }
+                else
+                {
+                    <div class="fs-6">@Model.ProchainConge.DateDebut.ToString("yyyy-MM-dd")</div>
+                    <div class="fs-6">to @Model.ProchainConge.DateFin.ToString("yyyy-MM-dd")</div>
+                    <small class="text-muted">Next approved leave</small>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<a asp-controller="Conges" asp-action="Create" class="btn btn-primary mt-4">Request leave</a>

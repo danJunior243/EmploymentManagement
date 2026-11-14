@@ -22,6 +22,7 @@ builder.Services.AddScoped<DepartementService>();
 builder.Services.AddScoped<CongeService>();
 builder.Services.AddScoped<PaieService>();
 builder.Services.AddScoped<AbsenceService>();
+builder.Services.AddScoped<DashboardService>();
 
 builder.Services.Configure<ForwardedHeadersOptions>(options =>
 {

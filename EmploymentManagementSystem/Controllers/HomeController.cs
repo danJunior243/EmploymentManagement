@@ -1,6 +1,11 @@
-using System.Diagnostics;
+using EmploymentManagement.BLL;
+using EmploymentManagement.BLL.Services;
+using EmploymentManagement.Data.Entities;
 using EmploymentManagementSystem.Models;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using System.Diagnostics;
 
 namespace EmploymentManagementSystem.Controllers
 {
@@ -8,14 +13,31 @@ namespace EmploymentManagementSystem.Controllers
     {
         private readonly ILogger<HomeController> _logger;
 
-        public HomeController(ILogger<HomeController> logger)
+        private readonly DashboardService _dashboardService;
+        private readonly UserManager<ApplicationUser> _userManager;
+
+        public HomeController(ILogger<HomeController> logger, DashboardService dashboardService, UserManager<ApplicationUser> userManager )
         {
             _logger = logger;
+            _dashboardService = dashboardService;
+            _userManager = userManager;
         }
 
-        public IActionResult Index()
+        [Authorize]
+        public async Task< IActionResult> Index()
         {
-            return View();
+            if(User.IsInRole("Admin"))
+            {
+                return View("IndexAdmin", await _dashboardService.GetDashboardAdminAsync());
+            }
+
+            var user = await _userManager.GetUserAsync(User); // le compte connecté
+            int? employeId = user?.EmployeId;   // l'Id de sa fiche, ou null
+
+            if (employeId == null)
+                return View("SansEmploye");
+
+            return View("IndexEmploye", await _dashboardService.GetDashboardAdminAsync(employeId.Value));
         }
 
         public IActionResult Privacy()

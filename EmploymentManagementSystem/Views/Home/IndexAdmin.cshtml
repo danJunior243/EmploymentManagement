@@ -1,0 +1,85 @@
+﻿@using System.Globalization
+@model EmploymentManagement.BLL.Services.DashboardAdmin
+
+@{
+    ViewData["Title"] = "Dashboard";
+    var fr = new CultureInfo("fr-CA");
+}
+
+<h2 class="mb-4">Dashboard</h2>
+
+@* Alerts: things that need attention *@
+@if (Model.CongesEnAttente > 0)
+{
+    <div class="alert alert-warning">
+        <strong>@Model.CongesEnAttente</strong> leave request(s) waiting for approval.
+        <a asp-controller="Conges" asp-action="Index" class="alert-link">Review them</a>
+    </div>
+}
+@if (!Model.PaieDuMoisGeneree)
+{
+    <div class="alert alert-info">
+        Payroll for @DateTime.UtcNow.ToString("MMMM yyyy", CultureInfo.InvariantCulture) has not been generated yet.
+        <a asp-controller="Paie" asp-action="Index" class="alert-link">Go to payroll</a>
+    </div>
+}
+
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="card h-100">
+            <div class="card-body text-center">
+                <div class="fs-2">@Model.EmployesActifs</div>
+                <small class="text-muted">Active employees</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card h-100">
+            <div class="card-body text-center">
+                <div class="fs-2">@Model.NbDepartements</div>
+                <small class="text-muted">Departments</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card h-100">
+            <div class="card-body text-center">
+                <div class="fs-2">@Model.AbsencesNonJustifiees</div>
+                <small class="text-muted">Unjustified absences this month</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card h-100">
+            <div class="card-body text-center">
+                <div class="fs-2">@Model.MasseSalarialeMensuelle.ToString("C", fr)</div>
+                <small class="text-muted">Estimated monthly payroll</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<h5>Employees by department</h5>
+@if (!Model.Repartition.Any())
+{
+    <p class="text-muted">No active employees.</p>
+}
+else
+{
+    <table class="table">
+        <tbody>
+            @foreach (var r in Model.Repartition)
+            {
+                var pct = Model.EmployesActifs == 0 ? 0 : r.NbEmployes * 100 / Model.EmployesActifs;
+                <tr>
+                    <td style="width:30%">@r.Departement</td>
+                    <td>
+                        <div class="progress">
+                            <div class="progress-bar" role="progressbar" style="width: @pct%">@r.NbEmployes</div>
+                        </div>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
