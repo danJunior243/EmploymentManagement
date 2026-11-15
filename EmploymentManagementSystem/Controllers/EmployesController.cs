@@ -33,9 +33,12 @@ namespace EmploymentManagementSystem.Controllers
         // GET: affiche le formulaire vide
         public async Task<IActionResult> Create()
         {
-            var emplViewModel=new EmployeViewModel();
-            emplViewModel.DepartementsDisponibles = await _departementService.GetAllDepartementsAsync();
-            return View(emplViewModel);
+            var viewModel = new EmployeViewModel
+            {
+                StatutEmployes = StatutEmploye.Actif,
+                DepartementsDisponibles = await _departementService.GetAllDepartementsAsync()
+            };
+            return View(viewModel);
         }
 
         // POST: reçoit le formulaire rempli

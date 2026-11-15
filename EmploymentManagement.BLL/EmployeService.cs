@@ -89,7 +89,7 @@ namespace EmploymentManagement.BLL
 
             if (employe !=null)
             {
-                employe.StatutEmployes = "Inactif";
+                employe.StatutEmployes = StatutEmploye.Inactif;
                 await _context.SaveChangesAsync();
             }
 

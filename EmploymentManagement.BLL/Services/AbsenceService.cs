@@ -49,7 +49,7 @@ namespace EmploymentManagement.BLL.Services
                 return (false, "La date d'absence ne peut pas être dans le futur");
 
             bool employeValide = await _context.Employes
-              .AnyAsync(e => e.Id == a.EmployeId && e.StatutEmployes == "Actif");
+              .AnyAsync(e => e.Id == a.EmployeId && e.StatutEmployes == StatutEmploye.Actif);
             if (!employeValide)
                 return (false, "Cet employé n'existe pas ou n'est pas actif");
 

@@ -38,7 +38,7 @@ namespace EmploymentManagement.BLL.Services
                    GroupBy est exécuté par la base, puis on construit les records en mémoire,
                    car PostgreSQL ne sait pas construire un record à l'intérieur de la requête
                 */
-            var employesActifs= await _context.Employes.CountAsync(e => e.StatutEmployes == "Actif");
+            var employesActifs= await _context.Employes.CountAsync(e => e.StatutEmployes == StatutEmploye.Actif);
             var departements = await _context.Departements.CountAsync();
             var congesEnAttente = await _context.Conges.CountAsync(c=>c.Statut==StatutConge.EnAttente);
 
@@ -51,12 +51,12 @@ namespace EmploymentManagement.BLL.Services
                               && a.DateAbsence >= debutMois
                               && a.DateAbsence < debutMoisSuivant);
             decimal salairesAnnuels = await _context.Employes
-                       .Where(e => e.StatutEmployes == "Actif")
+                       .Where(e => e.StatutEmployes == StatutEmploye.Actif)
                        .SumAsync(e => e.Salaire);
             decimal masseSalariale = Math.Round(salairesAnnuels / 12m, 2);
             bool paieGeneree = await _context.Paies.AnyAsync(p => p.Mois == debutMois);
             var repartitionBrute = await _context.Employes
-                                         .Where(e => e.StatutEmployes == "Actif")
+                                         .Where(e => e.StatutEmployes == StatutEmploye.Actif)
                                          .GroupBy(e => e.Departement.NomDepartement)             
                                           .Select(g => new { Nom = g.Key, Nb = g.Count() })       
                                           .ToListAsync();

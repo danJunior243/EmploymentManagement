@@ -23,8 +23,10 @@
     </div>
 
     <div class="mb-3">
-        <label asp-for="StatutEmployes" class="form-label"></label>
-        <input asp-for="StatutEmployes" class="form-control" />
+        <label asp-for="StatutEmployes" class="form-label">Statut</label>
+        <select asp-for="StatutEmployes" class="form-control"
+                asp-items="@(new SelectList(EmploymentManagement.Data.Entities.StatutEmploye.Tous))"></select>
+        <span asp-validation-for="StatutEmployes" class="text-danger"></span>
     </div>
 
     <div class="mb-3">

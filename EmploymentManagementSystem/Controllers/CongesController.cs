@@ -127,7 +127,7 @@ namespace EmploymentManagementSystem.Controllers
             var employes = await _employeService.GetAllEmployesAync();   // adapte l'orthographe à ton nom de méthode
 
             // Un employé archivé ne peut pas demander de congé
-            var actifs = employes.Where(e => e.StatutEmployes == "Actif");
+            var actifs = employes.Where(e => e.StatutEmployes == StatutEmploye.Actif);
 
             // Un employé ne peut choisir que lui-même
             if (!User.IsInRole("Admin"))

@@ -57,7 +57,7 @@ namespace EmploymentManagement.BLL.Services
 
             // Actifs et déjà embauchés pendant ce mois
             var employes = await _context.Employes
-                .Where(e => e.StatutEmployes == "Actif"
+                .Where(e => e.StatutEmployes == StatutEmploye.Actif
                          && e.DateEmbauche < debutMoisSuivant
                          && !dejaPayes.Contains(e.Id))
                 .ToListAsync();

@@ -93,7 +93,7 @@ namespace EmploymentManagementSystem.Controllers
 
             // Business rules: the employee must exist, be active, and have no account yet
             var employe = await _employeService.GetEmployeByIdAsync(model.EmployeId);
-            if (employe == null || employe.StatutEmployes != "Actif")
+            if (employe == null || employe.StatutEmployes != StatutEmploye.Actif)
             {
                 ModelState.AddModelError(nameof(model.EmployeId), "This employee cannot receive an account");
                 await ChargerListesAsync(model);
@@ -143,7 +143,7 @@ namespace EmploymentManagementSystem.Controllers
                 .ToListAsync();
 
             model.EmployesDisponibles = employes
-                .Where(e => e.StatutEmployes == "Actif" && !dejaLies.Contains(e.Id))
+                .Where(e => e.StatutEmployes == StatutEmploye.Actif && !dejaLies.Contains(e.Id))
                 .ToList();
 
             model.RolesDisponibles = RolesAutorises.ToList();
