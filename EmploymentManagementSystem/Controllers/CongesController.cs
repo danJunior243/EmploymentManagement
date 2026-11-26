@@ -124,7 +124,7 @@ namespace EmploymentManagementSystem.Controllers
 
         private async Task ChargerListesAsync(CongeViewModel viewModel)
         {
-            var employes = await _employeService.GetAllEmployesAync();   // adapte l'orthographe à ton nom de méthode
+            var employes = await _employeService.GetAllEmployesAsync();   // adapte l'orthographe à ton nom de méthode
 
             // Un employé archivé ne peut pas demander de congé
             var actifs = employes.Where(e => e.StatutEmployes == StatutEmploye.Actif);

@@ -81,7 +81,7 @@ namespace EmploymentManagement.BLL.Services
         /// ses demandes en attente et son prochain congé approuvé (null s'il n'y en a pas).
         /// </summary>
 
-        public async Task<DashboardEmploye> GetDashboardAdminAsync(int employeId)
+        public async Task<DashboardEmploye> GetDashboardEmployeAsync(int employeId)
         {
 
             var aujourdhui = DateTime.UtcNow.Date;

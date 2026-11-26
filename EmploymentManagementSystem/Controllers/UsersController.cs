@@ -134,7 +134,7 @@ namespace EmploymentManagementSystem.Controllers
 
         private async Task ChargerListesAsync(CreateUserViewModel model)
         {
-            var employes = await _employeService.GetAllEmployesAync();
+            var employes = await _employeService.GetAllEmployesAsync();
 
             // Employees that already have an account are not offered again
             var dejaLies = await _userManager.Users

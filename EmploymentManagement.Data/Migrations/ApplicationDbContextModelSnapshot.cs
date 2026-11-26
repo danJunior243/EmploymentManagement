@@ -253,6 +253,34 @@ namespace EmploymentManagement.Data.Migrations
                     b.ToTable("Paies");
                 });
 
+            modelBuilder.Entity("EmploymentManagement.Data.Entities.Pointage", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateOnly>("Date")
+                        .HasColumnType("date");
+
+                    b.Property<int>("EmployeId")
+                        .HasColumnType("integer");
+
+                    b.Property<TimeOnly>("HeureArrivee")
+                        .HasColumnType("time without time zone");
+
+                    b.Property<TimeOnly>("HeureDepart")
+                        .HasColumnType("time without time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EmployeId", "Date")
+                        .IsUnique();
+
+                    b.ToTable("Pointages");
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole", b =>
                 {
                     b.Property<string>("Id")
@@ -431,6 +459,17 @@ namespace EmploymentManagement.Data.Migrations
                 {
                     b.HasOne("EmploymentManagement.Data.Entities.Employe", "Employe")
                         .WithMany("ListePaie")
+                        .HasForeignKey("EmployeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Employe");
+                });
+
+            modelBuilder.Entity("EmploymentManagement.Data.Entities.Pointage", b =>
+                {
+                    b.HasOne("EmploymentManagement.Data.Entities.Employe", "Employe")
+                        .WithMany()
                         .HasForeignKey("EmployeId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();

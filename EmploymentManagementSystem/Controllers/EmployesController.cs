@@ -134,7 +134,7 @@ namespace EmploymentManagementSystem.Controllers
                 statut = StatutEmploye.Actif;
 
             // 2. "Tous" = aucun filtre, donc on passe null au service
-            var employes = await _employeService.GetAllEmployesAync(
+            var employes = await _employeService.GetAllEmployesAsync(
                 statut == "Tous" ? null : statut,
                 recherche);
 

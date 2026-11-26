@@ -37,7 +37,7 @@ namespace EmploymentManagementSystem.Controllers
             if (employeId == null)
                 return View("SansEmploye");
 
-            return View("IndexEmploye", await _dashboardService.GetDashboardAdminAsync(employeId.Value));
+            return View("IndexEmploye", await _dashboardService.GetDashboardEmployeAsync(employeId.Value));
         }
 
         public IActionResult Privacy()

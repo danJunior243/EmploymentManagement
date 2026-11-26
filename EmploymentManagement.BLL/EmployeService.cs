@@ -33,7 +33,7 @@ namespace EmploymentManagement.BLL
         /// Retourne la liste de tous les employés, avec leur département associé.
         /// Utilisé pour la vue Index (liste complète des employés).
         /// </summary>
-        public async Task<List<Employe>> GetAllEmployesAync(string? statut = null, string? recherche = null)
+        public async Task<List<Employe>> GetAllEmployesAsync(string? statut = null, string? recherche = null)
         {
             // On part d'une requête sans filtre, avec le département chargé
             var query = _context.Employes

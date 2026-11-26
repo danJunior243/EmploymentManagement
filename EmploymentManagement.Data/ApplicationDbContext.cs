@@ -24,8 +24,9 @@ namespace EmploymentManagement.Data
         public DbSet<Conges> Conges { get; set; }
         public DbSet<Absences> Absences { get; set; }
         public DbSet<Paie> Paies { get; set; }
+        public DbSet<Pointage> Pointages { get; set; }
 
-       
+
 
 
 
@@ -33,6 +34,8 @@ namespace EmploymentManagement.Data
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
+            base.OnModelCreating(modelBuilder);
+
             modelBuilder.Entity<Employe>().Property(e => e.Salaire).HasPrecision(10, 2);
             modelBuilder.Entity<Paie>().Property(p => p.SalaireBrut).HasPrecision(10, 2);
             modelBuilder.Entity<Paie>().Property(p => p.Deductions).HasPrecision(10, 2);
@@ -41,16 +44,21 @@ namespace EmploymentManagement.Data
 
             // Un employé ne peut avoir qu'une seule paie par mois
             modelBuilder.Entity<Paie>()
-            .HasIndex(p => new { p.EmployeId, p.Mois })
-            .IsUnique();
+                .HasIndex(p => new { p.EmployeId, p.Mois })
+                .IsUnique();
 
             // Interdit de supprimer un département qui contient encore des employés
-            base.OnModelCreating(modelBuilder);
             modelBuilder.Entity<Employe>()
-            .HasOne(e => e.Departement)
-            .WithMany(d => d.ListeEmployes)
-            .HasForeignKey(e => e.DepartementId)
-            .OnDelete(DeleteBehavior.Restrict);
+                .HasOne(e => e.Departement)
+                .WithMany(d => d.ListeEmployes)
+                .HasForeignKey(e => e.DepartementId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // Un employé ne peut avoir qu'un seul pointage par jour
+            modelBuilder.Entity<Pointage>()
+                .HasIndex(p => new { p.EmployeId, p.Date })
+                .IsUnique();
+
 
         }
     }
