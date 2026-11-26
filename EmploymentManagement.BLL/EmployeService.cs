@@ -33,12 +33,30 @@ namespace EmploymentManagement.BLL
         /// Retourne la liste de tous les employés, avec leur département associé.
         /// Utilisé pour la vue Index (liste complète des employés).
         /// </summary>
-        public async Task<List<Employe>> GetAllEmployesAync()
+        public async Task<List<Employe>> GetAllEmployesAync(string? statut = null, string? recherche = null)
         {
-            // on retourne la liste des tous les employés en incluant les departements
-                 return await _context.Employes
+            // On part d'une requête sans filtre, avec le département chargé
+            var query = _context.Employes
                 .Include(e => e.Departement)
-                .ToListAsync();
+                .AsQueryable();
+
+            // Filtre 1 : le statut, seulement s'il est fourni
+            if (!string.IsNullOrWhiteSpace(statut))
+                query = query.Where(e => e.StatutEmployes == statut);
+
+            // Filtre 2 : la recherche, seulement si elle est fournie.
+            // ToLower des deux côtés pour ignorer la casse.
+            if (!string.IsNullOrWhiteSpace(recherche))
+            {
+                var texte = recherche.Trim().ToLower();
+                query = query.Where(e => e.NomEmployes.ToLower().Contains(texte)
+                                      || e.Poste.ToLower().Contains(texte)
+                                      || e.Departement.NomDepartement.ToLower().Contains(texte));
+            }
+
+            // La requête n'est exécutée qu'ici
+            return await query.OrderBy(e => e.NomEmployes).ToListAsync();
+
         }
 
         /// <summary>

@@ -127,10 +127,26 @@ namespace EmploymentManagementSystem.Controllers
 
 
 
-        public async Task <IActionResult> Index()
+        public async Task <IActionResult> Index(string? statut, string? recherche)
         {
-            var employes = await _employeService.GetAllEmployesAync();
-            return View(employes);   // le paramètre doit être là
+            // 1. Valider le statut : tout ce qui n'est pas attendu devient "Actif"
+            if (statut != StatutEmploye.Actif && statut != StatutEmploye.Inactif && statut != "Tous")
+                statut = StatutEmploye.Actif;
+
+            // 2. "Tous" = aucun filtre, donc on passe null au service
+            var employes = await _employeService.GetAllEmployesAync(
+                statut == "Tous" ? null : statut,
+                recherche);
+
+            // 3. Le ViewModel renvoie aussi les choix, pour que le formulaire les réaffiche
+            var viewModel = new EmployesIndexViewModel
+            {
+                Employes = employes,
+                Statut = statut,
+                Recherche = recherche
+            };
+
+            return View(viewModel);   // le paramètre doit être là
         }
     }
 }
