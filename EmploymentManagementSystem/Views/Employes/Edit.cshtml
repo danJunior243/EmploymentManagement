@@ -1,52 +1,55 @@
-﻿@model EmploymentManagementSystem.Models.EmployeViewModel
+﻿@using EmploymentManagement.Data.Entities
+@model EmploymentManagementSystem.Models.EmployeViewModel
 
-<h2>Modifier l'employé</h2>
+<h2>Edit employee</h2>
 
 <form asp-action="Edit" asp-route-id="@Model.Id" method="post">
     <div asp-validation-summary="All" class="text-danger"></div>
 
     <div class="mb-3">
-        <label asp-for="NomEmployes" class="form-label"></label>
+        <label asp-for="NomEmployes" class="form-label">Name</label>
         <input asp-for="NomEmployes" class="form-control" />
         <span asp-validation-for="NomEmployes" class="text-danger"></span>
     </div>
 
     <div class="mb-3">
-        <label asp-for="EmailEmployes" class="form-label"></label>
+        <label asp-for="EmailEmployes" class="form-label">Email</label>
         <input asp-for="EmailEmployes" class="form-control" />
         <span asp-validation-for="EmailEmployes" class="text-danger"></span>
     </div>
 
     <div class="mb-3">
-        <label asp-for="Poste" class="form-label"></label>
+        <label asp-for="Poste" class="form-label">Position</label>
         <input asp-for="Poste" class="form-control" />
     </div>
 
     <div class="mb-3">
-        <label asp-for="StatutEmployes" class="form-label">Statut</label>
-        <select asp-for="StatutEmployes" class="form-control"
-                asp-items="@(new SelectList(EmploymentManagement.Data.Entities.StatutEmploye.Tous))"></select>
+        <label asp-for="StatutEmployes" class="form-label">Status</label>
+        <select asp-for="StatutEmployes" class="form-select">
+            <option value="@StatutEmploye.Actif">Active</option>
+            <option value="@StatutEmploye.Inactif">Archived</option>
+        </select>
         <span asp-validation-for="StatutEmployes" class="text-danger"></span>
     </div>
 
     <div class="mb-3">
-        <label asp-for="DateEmbauche" class="form-label"></label>
-        <p class="form-control-plaintext">@Model.DateEmbauche.ToString("d")</p>
+        <label asp-for="DateEmbauche" class="form-label">Hire date</label>
+        <p class="form-control-plaintext">@Model.DateEmbauche.ToString("yyyy-MM-dd")</p>
     </div>
 
     <div class="mb-3">
-        <label asp-for="Salaire" class="form-label"></label>
+        <label asp-for="Salaire" class="form-label">Salary</label>
         <input asp-for="Salaire" class="form-control" />
     </div>
 
     <div class="mb-3">
-        <label asp-for="DepartementId" class="form-label">Département</label>
-        <select asp-for="DepartementId" class="form-control"
+        <label asp-for="DepartementId" class="form-label">Department</label>
+        <select asp-for="DepartementId" class="form-select"
                 asp-items="@(new SelectList(Model.DepartementsDisponibles, "Id", "NomDepartement"))">
-            <option value="">-- Choisir --</option>
+            <option value="">-- Select --</option>
         </select>
     </div>
 
-    <button type="submit" class="btn btn-primary">Enregistrer</button>
-    <a asp-action="Index" class="btn btn-secondary">Annuler</a>
+    <button type="submit" class="btn btn-primary">Save</button>
+    <a asp-action="Index" class="btn btn-secondary">Cancel</a>
 </form>

@@ -2,48 +2,48 @@
 @model EmploymentManagementSystem.Models.EmployesIndexViewModel
 
 @{
-    ViewData["Title"] = "Employés";
+    ViewData["Title"] = "Employees";
 }
 
-<h2>Employés</h2>
+<h2>Employees</h2>
 
-<a asp-action="Create" class="btn btn-primary mb-3">Nouvel employé</a>
+<a asp-action="Create" class="btn btn-primary mb-3">New employee</a>
 
-@* Le formulaire envoie ses valeurs dans l'adresse (GET) *@
+@* The form sends its values in the URL (GET) *@
 <form asp-action="Index" method="get" class="row g-2 mb-3">
     <div class="col-md-3">
-        <select name="statut" class="form-control">
-            <option value="Actif" selected="@(Model.Statut == "Actif")">Actifs</option>
-            <option value="Inactif" selected="@(Model.Statut == "Inactif")">Archivés</option>
-            <option value="Tous" selected="@(Model.Statut == "Tous")">Tous</option>
+        <select name="statut" class="form-select">
+            <option value="Actif" selected="@(Model.Statut == "Actif")">Active</option>
+            <option value="Inactif" selected="@(Model.Statut == "Inactif")">Archived</option>
+            <option value="Tous" selected="@(Model.Statut == "Tous")">All</option>
         </select>
     </div>
     <div class="col-md-5">
         <input type="text" name="recherche" value="@Model.Recherche" class="form-control"
-               placeholder="Nom, poste ou département" />
+               placeholder="Name, position or department" />
     </div>
     <div class="col-md-4">
-        <button type="submit" class="btn btn-outline-primary">Filtrer</button>
-        <a asp-action="Index" class="btn btn-outline-secondary">Réinitialiser</a>
+        <button type="submit" class="btn btn-outline-primary">Filter</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Reset</a>
     </div>
 </form>
 
 @if (!Model.Employes.Any())
 {
-    <p class="text-muted">Aucun employé ne correspond à ces critères.</p>
+    <p class="text-muted">No employees match these criteria.</p>
 }
 else
 {
-    <p class="text-muted">@Model.Employes.Count employé(s)</p>
+    <p class="text-muted">@Model.Employes.Count employee(s)</p>
 
     <table class="table">
         <thead>
             <tr>
-                <th>Nom</th>
-                <th>Poste</th>
-                <th>Département</th>
-                <th>Salaire</th>
-                <th>Statut</th>
+                <th>Name</th>
+                <th>Position</th>
+                <th>Department</th>
+                <th>Salary</th>
+                <th>Status</th>
                 <th>Actions</th>
             </tr>
         </thead>
@@ -54,27 +54,27 @@ else
                     <td>@employe.NomEmployes</td>
                     <td>@employe.Poste</td>
                     <td>@employe.Departement?.NomDepartement</td>
-                    <td>@employe.Salaire.ToString("C", new System.Globalization.CultureInfo("fr-CA"))</td>
+                    <td>@employe.Salaire.ToString("C", new System.Globalization.CultureInfo("en-CA"))</td>
                     <td>
                         @if (employe.StatutEmployes == StatutEmploye.Actif)
                         {
-                            <span class="badge bg-success">Actif</span>
+                            <span class="badge bg-success">Active</span>
                         }
                         else
                         {
-                            <span class="badge bg-secondary">Inactif</span>
+                            <span class="badge bg-secondary">Archived</span>
                         }
                     </td>
                     <td>
-                        <a asp-action="Details" asp-route-id="@employe.Id" class="btn btn-sm btn-secondary">Détails</a>
-                        <a asp-action="Edit" asp-route-id="@employe.Id" class="btn btn-sm btn-warning">Modifier</a>
-                        @* Seuls les employés actifs peuvent être archivés *@
+                        <a asp-action="Details" asp-route-id="@employe.Id" class="btn btn-sm btn-secondary">Details</a>
+                        <a asp-action="Edit" asp-route-id="@employe.Id" class="btn btn-sm btn-warning">Edit</a>
+                        @* Only active employees can be archived *@
                         @if (employe.StatutEmployes == StatutEmploye.Actif)
                         {
                             <form asp-action="Archive" asp-route-id="@employe.Id" method="post" style="display:inline">
                                 <button type="submit" class="btn btn-sm btn-danger"
-                                        onclick="return confirm('Archiver cet employé ?');">
-                                    Archiver
+                                        onclick="return confirm('Archive this employee?');">
+                                    Archive
                                 </button>
                             </form>
                         }

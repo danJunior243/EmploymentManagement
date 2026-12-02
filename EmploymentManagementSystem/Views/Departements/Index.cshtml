@@ -1,20 +1,20 @@
 ﻿@model IEnumerable<EmploymentManagement.Data.Entities.Departement>
 
-<h2>Départements</h2>
+<h2>Departments</h2>
 
-@* Message d'erreur envoyé par le contrôleur (Delete refusé) *@
+@* Error message sent by the controller (delete refused) *@
 @if (TempData["Erreur"] != null)
 {
     <div class="alert alert-danger">@TempData["Erreur"]</div>
 }
 
-<a asp-action="Create" class="btn btn-primary mb-3">Nouveau département</a>
+<a asp-action="Create" class="btn btn-primary mb-3">New department</a>
 
 <table class="table">
     <thead>
         <tr>
-            <th>Nom</th>
-            <th>Nombre d'employés</th>
+            <th>Name</th>
+            <th>Number of employees</th>
             <th>Actions</th>
         </tr>
     </thead>
@@ -25,11 +25,11 @@
                 <td>@dep.NomDepartement</td>
                 <td>@(dep.ListeEmployes?.Count ?? 0)</td>
                 <td>
-                    <a asp-action="Edit" asp-route-id="@dep.Id" class="btn btn-sm btn-warning">Modifier</a>
+                    <a asp-action="Edit" asp-route-id="@dep.Id" class="btn btn-sm btn-warning">Edit</a>
                     <form asp-action="Delete" asp-route-id="@dep.Id" method="post" style="display:inline">
                         <button type="submit" class="btn btn-sm btn-danger"
-                                onclick="return confirm('Supprimer ce département ?');">
-                            Supprimer
+                                onclick="return confirm('Delete this department?');">
+                            Delete
                         </button>
                     </form>
                 </td>

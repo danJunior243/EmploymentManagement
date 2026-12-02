@@ -1,29 +1,30 @@
-﻿@model EmploymentManagement.Data.Entities.Employe
+﻿@using EmploymentManagement.Data.Entities
+@model Employe
 
-<h2>Fiche employé</h2>
+<h2>Employee details</h2>
 
 <dl class="row">
-    <dt class="col-sm-3">Nom</dt>
+    <dt class="col-sm-3">Name</dt>
     <dd class="col-sm-9">@Model.NomEmployes</dd>
 
-    <dt class="col-sm-3">Courriel</dt>
+    <dt class="col-sm-3">Email</dt>
     <dd class="col-sm-9">@Model.EmailEmployes</dd>
 
-    <dt class="col-sm-3">Poste</dt>
+    <dt class="col-sm-3">Position</dt>
     <dd class="col-sm-9">@Model.Poste</dd>
 
-    <dt class="col-sm-3">Département</dt>
+    <dt class="col-sm-3">Department</dt>
     <dd class="col-sm-9">@Model.Departement?.NomDepartement</dd>
 
-    <dt class="col-sm-3">Date d'embauche</dt>
-    <dd class="col-sm-9">@Model.DateEmbauche.ToString("d")</dd>
+    <dt class="col-sm-3">Hire date</dt>
+    <dd class="col-sm-9">@Model.DateEmbauche.ToString("yyyy-MM-dd")</dd>
 
-    <dt class="col-sm-3">Salaire</dt>
-    <dd class="col-sm-9">@Model.Salaire.ToString("C")</dd>
+    <dt class="col-sm-3">Salary</dt>
+    <dd class="col-sm-9">@Model.Salaire.ToString("C", new System.Globalization.CultureInfo("en-CA"))</dd>
 
-    <dt class="col-sm-3">Statut</dt>
-    <dd class="col-sm-9">@Model.StatutEmployes</dd>
+    <dt class="col-sm-3">Status</dt>
+    <dd class="col-sm-9">@(Model.StatutEmployes == StatutEmploye.Actif ? "Active" : "Archived")</dd>
 </dl>
 
-<a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning">Modifier</a>
-<a asp-action="Index" class="btn btn-secondary">Retour à la liste</a>
+<a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning">Edit</a>
+<a asp-action="Index" class="btn btn-secondary">Back to list</a>
