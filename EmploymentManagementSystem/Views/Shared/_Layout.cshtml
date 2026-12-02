@@ -4,6 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - EmploymentManagementSystem</title>
+
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/EmploymentManagementSystem.styles.css" asp-append-version="true" />
@@ -33,6 +34,7 @@
                         {
                             <li class="nav-item"><a class="nav-link text-dark" asp-controller="Conges" asp-action="Index">Leave</a></li>
                             <li class="nav-item"><a class="nav-link text-dark" asp-controller="Absences" asp-action="Index">Absences</a></li>
+                            <li class="nav-item"><a class="nav-link text-dark" asp-controller="Pointages" asp-action="Index">Time tracking</a></li>
                         }
 
                         @if (User.IsInRole("Admin"))
