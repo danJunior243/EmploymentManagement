@@ -17,7 +17,7 @@ Web application for managing employees: HR records, leave, absences, payroll, ti
 
 ## Tech stack
 
-- ASP.NET Core MVC (.NET 8)
+- ASP.NET Core MVC (.NET 10)
 - Entity Framework Core with Npgsql (PostgreSQL)
 - ASP.NET Core Identity
 - Bootstrap 5, Razor views
@@ -39,7 +39,7 @@ EmploymentManagement.sln
 
 ## Run locally
 
-Prerequisites: .NET 8 SDK, PostgreSQL.
+Prerequisites: .NET 10 SDK
 
 1. Clone the repository.
 2. Create an empty PostgreSQL database.
@@ -77,4 +77,4 @@ Prerequisites: .NET 8 SDK, PostgreSQL.
 
 - Organisation chart and supervisor relationship
 - Recruitment, performance reviews, training, expense reports
-- Upgrade to .NET 10
+
