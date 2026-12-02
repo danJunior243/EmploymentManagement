@@ -1,5 +1,5 @@
 # ---------- Étape 1 : compiler ----------
-FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
 
 # On copie d'abord seulement les fichiers de projet, puis on restaure les packages.
@@ -17,7 +17,7 @@ RUN dotnet publish EmploymentManagementSystem/EmploymentManagementSystem.csproj 
     -c Release -o /app/publish --no-restore
 
 # ---------- Étape 2 : exécuter ----------
-FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS runtime
+FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS final
 WORKDIR /app
 COPY --from=build /app/publish .
 
