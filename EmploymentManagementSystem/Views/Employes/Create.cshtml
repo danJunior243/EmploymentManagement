@@ -49,6 +49,15 @@
             <option value="">-- Select --</option>
         </select>
     </div>
+    <div class="mb-3">
+    <label asp-for="SuperviseurId" class="form-label">Supervisor</label>
+    <select asp-for="SuperviseurId" class="form-select"
+            asp-items="@(new SelectList(Model.SuperviseursDisponibles ?? new List<Employe>(), "Id", "NomEmployes"))">
+        <option value="">-- No supervisor --</option>
+    </select>
+    <span asp-validation-for="SuperviseurId" class="text-danger"></span>
+</div>
+
 
     <button type="submit" class="btn btn-primary">Create</button>
     <a asp-action="Index" class="btn btn-secondary">Cancel</a>

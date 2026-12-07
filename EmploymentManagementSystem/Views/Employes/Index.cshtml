@@ -42,6 +42,7 @@ else
                 <th>Name</th>
                 <th>Position</th>
                 <th>Department</th>
+                <th>Supervisor</th>
                 <th>Salary</th>
                 <th>Status</th>
                 <th>Actions</th>
@@ -51,35 +52,36 @@ else
             @foreach (var employe in Model.Employes)
             {
                 <tr>
-                    <td>@employe.NomEmployes</td>
-                    <td>@employe.Poste</td>
-                    <td>@employe.Departement?.NomDepartement</td>
-                    <td>@employe.Salaire.ToString("C", new System.Globalization.CultureInfo("en-CA"))</td>
-                    <td>
-                        @if (employe.StatutEmployes == StatutEmploye.Actif)
-                        {
-                            <span class="badge bg-success">Active</span>
-                        }
-                        else
-                        {
-                            <span class="badge bg-secondary">Archived</span>
-                        }
-                    </td>
-                    <td>
-                        <a asp-action="Details" asp-route-id="@employe.Id" class="btn btn-sm btn-secondary">Details</a>
-                        <a asp-action="Edit" asp-route-id="@employe.Id" class="btn btn-sm btn-warning">Edit</a>
-                        @* Only active employees can be archived *@
-                        @if (employe.StatutEmployes == StatutEmploye.Actif)
-                        {
-                            <form asp-action="Archive" asp-route-id="@employe.Id" method="post" style="display:inline">
-                                <button type="submit" class="btn btn-sm btn-danger"
-                                        onclick="return confirm('Archive this employee?');">
-                                    Archive
-                                </button>
-                            </form>
-                        }
-                    </td>
-                </tr>
+        <td>@employe.NomEmployes</td>
+        <td>@employe.Poste</td>
+        <td>@employe.Departement?.NomDepartement</td>
+        <td>@(employe.Superviseur?.NomEmployes ?? "-")</td>
+        <td>@employe.Salaire.ToString("C", new System.Globalization.CultureInfo("en-CA"))</td>
+        <td>
+            @if (employe.StatutEmployes == StatutEmploye.Actif)
+            {
+                <span class="badge bg-success">Active</span>
+            }
+            else
+            {
+                <span class="badge bg-secondary">Archived</span>
+            }
+        </td>
+        <td>
+            <a asp-action="Details" asp-route-id="@employe.Id" class="btn btn-sm btn-secondary">Details</a>
+            <a asp-action="Edit" asp-route-id="@employe.Id" class="btn btn-sm btn-warning">Edit</a>
+            @* Only active employees can be archived *@
+            @if (employe.StatutEmployes == StatutEmploye.Actif)
+            {
+                <form asp-action="Archive" asp-route-id="@employe.Id" method="post" style="display:inline">
+                    <button type="submit" class="btn btn-sm btn-danger"
+                            onclick="return confirm('Archive this employee?');">
+                        Archive
+                    </button>
+                </form>
+            }
+        </td>
+    </tr>
             }
         </tbody>
     </table>

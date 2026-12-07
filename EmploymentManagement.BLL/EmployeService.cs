@@ -51,7 +51,8 @@ namespace EmploymentManagement.BLL
                 var texte = recherche.Trim().ToLower();
                 query = query.Where(e => e.NomEmployes.ToLower().Contains(texte)
                                       || e.Poste.ToLower().Contains(texte)
-                                      || e.Departement.NomDepartement.ToLower().Contains(texte));
+                                      || e.Departement.NomDepartement.ToLower().Contains(texte)
+                                      || (e.Superviseur != null && e.Superviseur.NomEmployes.ToLower().Contains(texte)));
             }
 
             // La requête n'est exécutée qu'ici
@@ -68,6 +69,7 @@ namespace EmploymentManagement.BLL
 
             var employe = await _context.Employes
                     .Include(e => e.Departement)
+                    .Include(e => e.Superviseur)
                     .FirstOrDefaultAsync(e => e.Id == id);
             return employe;
 
@@ -78,21 +80,41 @@ namespace EmploymentManagement.BLL
         /// Après SaveChangesAsync, l'Id généré par PostgreSQL est automatiquement
         /// rempli dans l'objet employe retourné.
         /// </summary>
-        public async Task<Employe> CreateEmployeAsync(Employe employe)
+        public async Task<(bool Succes, string? Erreur)> CreateEmployeAsync(Employe employe)
         {
+            // Nouvel employé : pas encore d'Id, donc on passe null pour employeId
+            var erreur = await ValiderSuperviseurAsync(null, employe.SuperviseurId);
+            if (erreur != null)
+                return (false, erreur);
+
             _context.Employes.Add(employe);
             await _context.SaveChangesAsync();
-            return employe;
+            return (true, null);
         }
 
         /// <summary>
         /// Met à jour un employé existant avec les nouvelles valeurs fournies.
         /// </summary>
-        public async Task<Employe> UpdateEmployeAsync(Employe employe)
+        public async Task<(bool Succes, string? Erreur)> UpdateEmployeAsync(Employe employe)
         {
+            // Le superviseur actuellement enregistré en base (lecture seule, sans suivi)
+            var ancienSuperviseurId = await _context.Employes
+                .AsNoTracking()
+                .Where(e => e.Id == employe.Id)
+                .Select(e => e.SuperviseurId)
+                .FirstOrDefaultAsync();
+
+            // On ne valide que si le superviseur a changé
+            if (employe.SuperviseurId != ancienSuperviseurId)
+            {
+                var erreur = await ValiderSuperviseurAsync(employe.Id, employe.SuperviseurId);
+                if (erreur != null)
+                    return (false, erreur);
+            }
+
             _context.Employes.Update(employe);
             await _context.SaveChangesAsync();
-            return employe;
+            return (true, null);
         }
 
         /// <summary>
@@ -114,6 +136,43 @@ namespace EmploymentManagement.BLL
             
             return employe;
         }
+
+        // Retourne null si le superviseur est valide, sinon le message d'erreur
+        private async Task<string?> ValiderSuperviseurAsync(int? employeId, int? superviseurId)
+        {
+            // Règle 1 : aucun superviseur = valide
+            if (superviseurId == null)
+                return null;
+
+
+            // Règle 2 : pas son propre superviseur
+            if (superviseurId == employeId)
+                return "An employee cannot be their own supervisor.";
+
+            // Règle 3 : le superviseur existe et est actif
+            var superviseur = await _context.Employes.FindAsync(superviseurId.Value);
+            if (superviseur == null || superviseur.StatutEmployes != StatutEmploye.Actif)
+                return "The selected supervisor does not exist or is not active.";
+
+            // Règle 4 : pas de boucle. On remonte la chaîne à partir du superviseur choisi.
+            var courant = superviseur;
+            var visites = new HashSet<int>();       // garde-fou : évite une boucle infinie si des données étaient déjà incohérentes
+
+            while (courant.SuperviseurId != null && visites.Add(courant.Id))
+            {
+                if (courant.SuperviseurId == employeId)
+                    return "This choice would create a loop in the hierarchy.";
+
+                courant = await _context.Employes.FindAsync(courant.SuperviseurId.Value);
+                if (courant == null)
+                    break;
+            }
+
+            return null;
+        }
+
+
+
 
 
     }

@@ -16,6 +16,9 @@
     <dt class="col-sm-3">Department</dt>
     <dd class="col-sm-9">@Model.Departement?.NomDepartement</dd>
 
+    <dt class="col-sm-3">Supervisor</dt>
+    <dd class="col-sm-9">@(Model.Superviseur?.NomEmployes ?? "-")</dd>
+
     <dt class="col-sm-3">Hire date</dt>
     <dd class="col-sm-9">@Model.DateEmbauche.ToString("yyyy-MM-dd")</dd>
 

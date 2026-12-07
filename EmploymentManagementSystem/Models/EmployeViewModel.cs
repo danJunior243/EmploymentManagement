@@ -7,6 +7,7 @@ namespace EmploymentManagementSystem.Models
     {
 
         public int Id { get; set; }
+        public int? SuperviseurId { get; set; }
         [Required]
         public string NomEmployes { get; set; }
         [Required, EmailAddress]
@@ -21,9 +22,10 @@ namespace EmploymentManagementSystem.Models
         public decimal Salaire { get; set; }
 
         public int DepartementId { get; set; }
+        public List<Employe>? SuperviseursDisponibles { get; set; }
 
-       
-       
+
+
 
 
         public List<Departement>? DepartementsDisponibles { get; set; }

@@ -33,23 +33,26 @@ namespace EmploymentManagementSystem.Controllers
         // GET: affiche le formulaire vide
         public async Task<IActionResult> Create()
         {
+
+            //L'employé est créé avec le statut "Actif" par défaut, mais l'utilisateur peut le changer dans le formulaire.
             var viewModel = new EmployeViewModel
             {
-                StatutEmployes = StatutEmploye.Actif,
-                DepartementsDisponibles = await _departementService.GetAllDepartementsAsync()
+                StatutEmployes = StatutEmploye.Actif
             };
+
+            await ChargerListesAsync(viewModel);
             return View(viewModel);
         }
 
-        // POST: reçoit le formulaire rempli
         [HttpPost]
         public async Task<IActionResult> Create(EmployeViewModel employe)
         {
             if (!ModelState.IsValid)
             {
-                employe.DepartementsDisponibles = await _departementService.GetAllDepartementsAsync();
+                await ChargerListesAsync(employe);
                 return View(employe);
             }
+
             var empl = new Employe
             {
                 NomEmployes = employe.NomEmployes,
@@ -59,14 +62,17 @@ namespace EmploymentManagementSystem.Controllers
                 DateEmbauche = DateTime.SpecifyKind(employe.DateEmbauche, DateTimeKind.Utc),
                 Salaire = employe.Salaire,
                 DepartementId = employe.DepartementId,
-
-
-
-
-
+                SuperviseurId = employe.SuperviseurId
             };
 
-            await _employeService.CreateEmployeAsync(empl);
+            var (succes, erreur) = await _employeService.CreateEmployeAsync(empl);
+            if (!succes)
+            {
+                ModelState.AddModelError(string.Empty, erreur!);
+                await ChargerListesAsync(employe);
+                return View(employe);
+            }
+
             return RedirectToAction(nameof(Index));
         }
 
@@ -87,36 +93,56 @@ namespace EmploymentManagementSystem.Controllers
                 DateEmbauche = DateTime.SpecifyKind(employe.DateEmbauche, DateTimeKind.Utc),
                 Salaire = employe.Salaire,
                 DepartementId = employe.DepartementId,
-                DepartementsDisponibles = await _departementService.GetAllDepartementsAsync()
+                DepartementsDisponibles = await _departementService.GetAllDepartementsAsync(),
+                SuperviseurId = employe.SuperviseurId
             };
-
+            await ChargerListesAsync(viewModel);
             return View(viewModel);
 
         }
         [HttpPost]
-        public async Task<IActionResult> Edit(int id,EmployeViewModel employe)
+        public async Task<IActionResult> Edit(int id, EmployeViewModel employe)
         {
 
+            // 1. L'Id vient de l'adresse, jamais du formulaire (le formulaire pourrait être falsifié)
+            employe.Id = id;
+
+            // 2. Formulaire invalide (champ obligatoire vide, e-mail mal formé, etc.) :
+            //    on recharge les listes déroulantes et on réaffiche le formulaire avec ses erreurs
             if (!ModelState.IsValid)
             {
-                employe.DepartementsDisponibles = await _departementService.GetAllDepartementsAsync();
+                await ChargerListesAsync(employe);
                 return View(employe);
-
             }
 
-            
+            // 3. On cherche l'employé en base. S'il n'existe pas, on répond 404 (page introuvable)
+
             var empl = await _employeService.GetEmployeByIdAsync(id);
             if (empl == null) return NotFound();
+            // 4. On copie les valeurs du formulaire dans l'employé chargé depuis la base.
+            //    La date d'embauche n'est pas copiée : elle ne se modifie pas.
             empl.NomEmployes = employe.NomEmployes;
             empl.StatutEmployes = employe.StatutEmployes;
             empl.EmailEmployes = employe.EmailEmployes;
-            empl.Poste=employe.Poste;
-            empl.Salaire=employe.Salaire;
-            empl.DepartementId=employe.DepartementId;
-            await _employeService.UpdateEmployeAsync(empl);
+            empl.Poste = employe.Poste;
+            empl.Salaire = employe.Salaire;
+            empl.DepartementId = employe.DepartementId;
+            empl.SuperviseurId = employe.SuperviseurId;// sans cette ligne, le superviseur serait effacé à chaque modification
 
+
+            // 5. On enregistre. Le service refuse si le superviseur est invalide
+            //    (son propre chef, boucle, inactif)
+            var (succes, erreur) = await _employeService.UpdateEmployeAsync(empl);
+            // 6. Refus : on affiche le message du service, on recharge les listes et on réaffiche le formulaire
+            if (!succes)
+            {
+                ModelState.AddModelError(string.Empty, erreur!);
+                await ChargerListesAsync(employe);
+                return View(employe);
+            }
+
+            // 7. Succès : retour à la liste (le formulaire n'est pas renvoyé si l'utilisateur recharge la page)
             return RedirectToAction(nameof(Index));
-
         }
         [HttpPost]
         public async Task<IActionResult> Archive(int Id)
@@ -148,5 +174,14 @@ namespace EmploymentManagementSystem.Controllers
 
             return View(viewModel);   // le paramètre doit être là
         }
+
+        private async Task ChargerListesAsync(EmployeViewModel viewModel)
+        {
+            viewModel.DepartementsDisponibles = await _departementService.GetAllDepartementsAsync();
+
+            var actifs = await _employeService.GetAllEmployesAsync(StatutEmploye.Actif);
+            viewModel.SuperviseursDisponibles = actifs.Where(e => e.Id != viewModel.Id).ToList();
+        }
+
     }
 }
