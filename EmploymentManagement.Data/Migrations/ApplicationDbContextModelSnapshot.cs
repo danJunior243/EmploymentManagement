@@ -17,7 +17,7 @@ namespace EmploymentManagement.Data.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "8.0.0")
+                .HasAnnotation("ProductVersion", "10.0.15")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -212,9 +212,14 @@ namespace EmploymentManagement.Data.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<int?>("SuperviseurId")
+                        .HasColumnType("integer");
+
                     b.HasKey("Id");
 
                     b.HasIndex("DepartementId");
+
+                    b.HasIndex("SuperviseurId");
 
                     b.ToTable("Employes");
                 });
@@ -452,7 +457,14 @@ namespace EmploymentManagement.Data.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("EmploymentManagement.Data.Entities.Employe", "Superviseur")
+                        .WithMany("Subordonnes")
+                        .HasForeignKey("SuperviseurId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.Navigation("Departement");
+
+                    b.Navigation("Superviseur");
                 });
 
             modelBuilder.Entity("EmploymentManagement.Data.Entities.Paie", b =>
@@ -540,6 +552,8 @@ namespace EmploymentManagement.Data.Migrations
                     b.Navigation("ListeConges");
 
                     b.Navigation("ListePaie");
+
+                    b.Navigation("Subordonnes");
                 });
 #pragma warning restore 612, 618
         }

@@ -59,6 +59,13 @@ namespace EmploymentManagement.Data
                 .HasIndex(p => new { p.EmployeId, p.Date })
                 .IsUnique();
 
+            modelBuilder.Entity<Employe>()
+                .HasOne(e => e.Superviseur)
+                .WithMany(e => e.Subordonnes)
+                .HasForeignKey(e => e.SuperviseurId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+
 
         }
     }
