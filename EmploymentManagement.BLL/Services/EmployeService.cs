@@ -10,7 +10,7 @@ using System.Threading.Tasks;
 
 
 
-namespace EmploymentManagement.BLL
+namespace EmploymentManagement.BLL.Services
 {
 
     /// <summary>
@@ -174,6 +174,54 @@ namespace EmploymentManagement.BLL
 
             return null;
         }
+
+        public async Task<List<NoeudOrganigramme>> GetOrganigrammeAsync()
+        {
+            // 1. UNE seule requête : tous les employés actifs, avec leur département
+            var actifs = await _context.Employes
+                .Include(e => e.Departement)
+                .Where(e => e.StatutEmployes == StatutEmploye.Actif)
+                .OrderBy(e => e.NomEmployes)
+                .ToListAsync();
+
+            // 2. Regrouper par superviseur : parSuperviseur[5] donne les subordonnés de l'employé 5
+            //    (une liste vide s'il n'en a pas)
+            var parSuperviseur = actifs
+                .Where(e => e.SuperviseurId != null)
+                .ToLookup(e => e.SuperviseurId!.Value);
+
+            // 3. Les racines : sans superviseur, ou dont le superviseur n'est pas dans la liste des actifs
+            var ids = actifs.Select(e => e.Id).ToHashSet();
+            var racines = actifs
+                .Where(e => e.SuperviseurId == null || !ids.Contains(e.SuperviseurId.Value))
+                .ToList();
+
+            // 4. Construction récursive de l'arbre
+            var visites = new HashSet<int>();      // garde-fou contre une boucle infinie
+
+            NoeudOrganigramme Construire(Employe employe)
+            {
+                visites.Add(employe.Id);
+
+                var enfants = new List<NoeudOrganigramme>();
+                foreach (var sub in parSuperviseur[employe.Id])
+                {
+                    // à écrire : si sub n'a pas encore été visité, ajouter Construire(sub) à enfants
+
+                    if (!visites.Contains(sub.Id))
+                    {
+                        enfants.Add(Construire(sub));
+                    }
+                }
+
+                return new NoeudOrganigramme(employe, enfants);
+            }
+
+            // à écrire : retourner la liste des nœuds construits à partir des racines
+            return racines.Select(r => Construire(r)).ToList();
+        }
+
+
 
 
 

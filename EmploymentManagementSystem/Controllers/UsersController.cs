@@ -1,5 +1,4 @@
-﻿using EmploymentManagement.BLL;
-using EmploymentManagement.BLL.Services;
+﻿using EmploymentManagement.BLL.Services;
 using EmploymentManagement.Data.Entities;
 using EmploymentManagementSystem.Models;
 using Microsoft.AspNetCore.Authorization;

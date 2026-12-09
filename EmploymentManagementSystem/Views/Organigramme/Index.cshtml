@@ -1,0 +1,30 @@
+﻿@model List<EmploymentManagement.BLL.Services.NoeudOrganigramme>
+
+@{
+    ViewData["Title"] = "Organization chart";
+}
+
+<style>
+    .org-tree, .org-tree ul { list-style: none; padding-left: 1.5rem; margin: 0; }
+    .org-tree ul { border-left: 2px solid #dee2e6; margin-left: .75rem; }
+    .org-tree li { margin: .6rem 0; }
+    .org-card { display: inline-block; padding: .4rem .8rem; border: 1px solid #dee2e6;
+                border-radius: .5rem; background: #fff; }
+</style>
+
+<h2>Organization chart</h2>
+<p class="text-muted">Active employees, grouped by supervisor.</p>
+
+@if (!Model.Any())
+{
+    <p class="text-muted">No active employees.</p>
+}
+else
+{
+    <ul class="org-tree">
+        @foreach (var racine in Model)
+        {
+            <partial name="_NoeudOrganigramme" model="racine" />
+        }
+    </ul>
+}

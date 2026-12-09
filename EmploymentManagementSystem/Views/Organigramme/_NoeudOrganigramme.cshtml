@@ -1,0 +1,20 @@
+﻿@model EmploymentManagement.BLL.Services.NoeudOrganigramme
+
+<li>
+    <div class="org-card">
+        <strong>@Model.Employe.NomEmployes</strong>
+        <div class="text-muted small">
+            @Model.Employe.Poste · @Model.Employe.Departement?.NomDepartement
+        </div>
+    </div>
+
+    @if (Model.Subordonnes.Any())
+    {
+        <ul>
+            @foreach (var enfant in Model.Subordonnes)
+            {
+                <partial name="_NoeudOrganigramme" model="enfant" />
+            }
+        </ul>
+    }
+</li>
