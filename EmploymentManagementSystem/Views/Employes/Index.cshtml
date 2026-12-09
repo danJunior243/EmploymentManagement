@@ -7,6 +7,15 @@
 
 <h2>Employees</h2>
 
+@if (TempData["Succes"] != null)
+{
+    <div class="alert alert-success">@TempData["Succes"]</div>
+}
+@if (TempData["Erreur"] != null)
+{
+    <div class="alert alert-danger">@TempData["Erreur"]</div>
+}
+
 <a asp-action="Create" class="btn btn-primary mb-3">New employee</a>
 
 @* The form sends its values in the URL (GET) *@

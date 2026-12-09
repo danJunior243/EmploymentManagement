@@ -145,9 +145,15 @@ namespace EmploymentManagementSystem.Controllers
             return RedirectToAction(nameof(Index));
         }
         [HttpPost]
-        public async Task<IActionResult> Archive(int Id)
+        public async Task<IActionResult> Archive(int id)
         {
-            var employe = await _employeService.ArchiveEmployeAsync(Id);
+            var (succes, erreur) = await _employeService.ArchiveEmployeAsync(id);
+
+            if (succes)
+                TempData["Succes"] = "Employee archived.";
+            else
+                TempData["Erreur"] = erreur;
+
             return RedirectToAction(nameof(Index));
         }
 

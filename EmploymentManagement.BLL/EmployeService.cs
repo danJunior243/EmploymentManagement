@@ -122,19 +122,23 @@ namespace EmploymentManagement.BLL
         /// plutôt que de supprimer réellement la ligne, pour conserver l'historique.
         /// Ne fait rien si l'Id ne correspond à aucun employé.
         /// </summary>
-        public async Task<Employe> ArchiveEmployeAsync(int id)
+        public async Task<(bool Succes, string? Erreur)> ArchiveEmployeAsync(int id)
         {
             var employe = await _context.Employes.FirstOrDefaultAsync(e => e.Id == id);
+            if (employe == null)
+                return (false, "Employee not found.");
 
+            // Refus si l'employé supervise encore des employés actifs
+            var aEquipeActive = await _context.Employes
+                .AnyAsync(e => e.SuperviseurId == id
+                            && e.StatutEmployes == StatutEmploye.Actif);
 
-            if (employe !=null)
-            {
-                employe.StatutEmployes = StatutEmploye.Inactif;
-                await _context.SaveChangesAsync();
-            }
+            if (aEquipeActive)
+                return (false, "Cannot archive this employee: they still supervise active employees. Reassign their team first.");
 
-            
-            return employe;
+            employe.StatutEmployes = StatutEmploye.Inactif;
+            await _context.SaveChangesAsync();
+            return (true, null);
         }
 
         // Retourne null si le superviseur est valide, sinon le message d'erreur
