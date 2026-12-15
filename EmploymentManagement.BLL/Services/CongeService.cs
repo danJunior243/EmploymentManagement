@@ -22,7 +22,17 @@ namespace EmploymentManagement.BLL.Services
             _context = context;
             
         }
-       
+
+        public async Task<List<Conges>> GetCongesVisiblesAsync(int employeId)
+        {
+            return await _context.Conges
+                .Include(c => c.Employe)
+                .Where(c => c.EmployeId == employeId || c.Employe.SuperviseurId == employeId)
+                .OrderByDescending(c => c.DateDemande)
+                .ToListAsync();
+        }
+
+
         /// <summary>
         /// Retourne les congés, du plus récent au plus ancien.
         /// Si employeId est fourni, ne retourne que les congés de cet employé.
@@ -119,8 +129,13 @@ namespace EmploymentManagement.BLL.Services
             await _context.SaveChangesAsync();
             return (true, null);
         }
-        public async Task<bool> ApprouverCongeAsync(int id)
+        public async Task<bool> ApprouverCongeAsync(int id,bool estAdmin, int? employeIdConnecte)
         {
+            // La règle d'abord : si l'utilisateur n'a pas le droit, on s'arrête avant de lire le congé
+            if(!await PeutDeciderAsync(id, estAdmin, employeIdConnecte))
+                return false;
+
+
             var c = await _context.Conges.FirstOrDefaultAsync(x => x.Id == id);
 
             // On vérifie d'abord que l'objet existe, puis son statut
@@ -133,8 +148,11 @@ namespace EmploymentManagement.BLL.Services
 
 
         }
-        public async Task<bool> RefuserCongeAsync(int id)
+        public async Task<bool> RefuserCongeAsync(int id, bool estAdmin, int? employeIdConnecte)
         {
+            if (!await PeutDeciderAsync(id, estAdmin, employeIdConnecte))
+                return false;
+
             var c = await _context.Conges.FirstOrDefaultAsync(x => x.Id == id);
 
             // On vérifie d'abord que l'objet existe, puis son statut
@@ -146,6 +164,30 @@ namespace EmploymentManagement.BLL.Services
             return true;
 
 
+        }
+
+        public async Task<bool> PeutDeciderAsync(int congeId, bool estAdmin, int? employeIdConnecte)
+        {
+            // On ne lit que ce dont on a besoin : l'employé du congé et son superviseur
+            var infos = await _context.Conges
+                .Where(c => c.Id == congeId)
+                .Select(c => new { c.EmployeId, SuperviseurId = c.Employe.SuperviseurId })
+                .FirstOrDefaultAsync();
+
+            // Règle 1 : le congé existe
+            if (infos == null)
+                return false;
+
+            // Règle 2 : personne ne décide de sa propre demande
+            if (infos.EmployeId == employeIdConnecte)
+                return false;
+
+            // Règle 3 : un admin peut décider
+            if (estAdmin)
+                return true;
+
+            // Règle 4 : un superviseur, seulement pour son équipe directe
+            return employeIdConnecte != null && infos.SuperviseurId == employeIdConnecte;
         }
 
 

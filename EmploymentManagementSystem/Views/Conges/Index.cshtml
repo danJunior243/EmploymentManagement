@@ -52,6 +52,13 @@
                 StatutConge.Refuse => "bg-danger",
                 _ => "bg-secondary"
             };
+            // Affichage seulement : la vraie règle est appliquée par le service
+    var peutDecider = conge.Statut == StatutConge.EnAttente
+        && conge.EmployeId != Model.MonEmployeId
+        && (User.IsInRole("Admin")
+            || (Model.MonEmployeId != null && conge.Employe?.SuperviseurId == Model.MonEmployeId));
+
+
 
             <tr>
                 <td>@conge.Employe?.NomEmployes</td>
@@ -61,7 +68,7 @@
                 <td>@OutilsDates.CompterJoursOuvrables(conge.DateDebut, conge.DateFin)</td>
                 <td><span class="badge @badge">@conge.Statut</span></td>
                 <td>
-                    @if (User.IsInRole("Admin") && conge.Statut == StatutConge.EnAttente)
+                    @if (peutDecider)
                     {
                         <form asp-action="Approuver" asp-route-id="@conge.Id" method="post" style="display:inline">
                             <button type="submit" class="btn btn-sm btn-success">Approuver</button>

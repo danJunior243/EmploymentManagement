@@ -26,14 +26,17 @@ namespace EmploymentManagementSystem.Controllers
         {
             var viewModel = new CongesIndexViewModel { Annee = DateTime.UtcNow.Year };
 
+            // L'employé lié au compte (null pour un admin sans fiche)
+            var monId = await GetMonEmployeIdAsync();
+            viewModel.MonEmployeId = monId;
+
             if (User.IsInRole("Admin"))
             {
                 viewModel.Conges = await _congeService.GetAllCongesAsync();
             }
             else
             {
-                // Un employé ne voit que ses congés, et son solde
-                var monId = await GetMonEmployeIdAsync();
+                
                 if (monId != null)
                 {
                     viewModel.Conges = await _congeService.GetAllCongesAsync(monId);
@@ -96,19 +99,21 @@ namespace EmploymentManagementSystem.Controllers
             return RedirectToAction(nameof(Index));
         }
 
-        [HttpPost, Authorize(Roles = "Admin")]
+        [HttpPost]
         public async Task<IActionResult> Approuver(int id)
         {
-            bool result = await _congeService.ApprouverCongeAsync(id);
+            var monId = await GetMonEmployeIdAsync();
+            bool result = await _congeService.ApprouverCongeAsync(id, User.IsInRole("Admin"), monId);
             if (!result)
                 TempData["Erreur"] = "Impossible d'approuver : cette demande est introuvable ou a déjà été traitée.";
             return RedirectToAction(nameof(Index));
         }
 
-        [HttpPost, Authorize(Roles = "Admin")]
+        [HttpPost]
         public async Task<IActionResult> Refuser(int id)
         {
-            bool result = await _congeService.RefuserCongeAsync(id);
+            var monId = await GetMonEmployeIdAsync();
+            bool result = await _congeService.RefuserCongeAsync(id, User.IsInRole("Admin"), monId);
             if (!result)
                 TempData["Erreur"] = "Impossible de refuser : cette demande est introuvable ou a déjà été traitée.";
             return RedirectToAction(nameof(Index));
