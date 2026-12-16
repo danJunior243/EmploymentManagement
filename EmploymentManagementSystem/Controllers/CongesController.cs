@@ -39,7 +39,7 @@ namespace EmploymentManagementSystem.Controllers
                 
                 if (monId != null)
                 {
-                    viewModel.Conges = await _congeService.GetAllCongesAsync(monId);
+                    viewModel.Conges = await _congeService.GetCongesVisiblesAsync(monId.Value);
                     viewModel.Solde = await _congeService.GetSoldeCongesAsync(monId.Value, viewModel.Annee);
                 }
             }
