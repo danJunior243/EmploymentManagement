@@ -190,6 +190,22 @@ namespace EmploymentManagement.BLL.Services
             return employeIdConnecte != null && infos.SuperviseurId == employeIdConnecte;
         }
 
+        public async Task<bool> AnnulerCongeAsync(int id, int? employeIdConnecte)
+        {
+            if (employeIdConnecte == null) return false;
+
+            var conge = await _context.Conges.FirstOrDefaultAsync(c => c.Id ==id);
+
+            if (conge == null) return false;
+            if (conge.EmployeId != employeIdConnecte) return false;          // seulement le propriétaire
+            if (conge.Statut != StatutConge.EnAttente)
+                return false; // seulement en attente
+
+            conge.Statut = StatutConge.Annule;
+            await _context.SaveChangesAsync();
+            return true;
+        }
+
 
 
     }

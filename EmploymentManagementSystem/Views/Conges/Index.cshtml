@@ -2,7 +2,24 @@
 @using EmploymentManagement.BLL.Outils
 @model EmploymentManagementSystem.Models.CongesIndexViewModel
 
-<h2>Demandes de congé</h2>
+@functions {
+    // Display only: the stored values stay in French
+    static string StatusLabel(string statut) => statut switch
+    {
+        StatutConge.EnAttente => "Pending",
+        StatutConge.Approuve => "Approved",
+        StatutConge.Refuse => "Rejected",
+        StatutConge.Annule => "Cancelled",
+        _ => statut
+    };
+
+    static string TypeLabel(string type) =>
+        type == TypeConges.Paye ? "Paid"
+        : type == TypeConges.SansSolde ? "Unpaid"
+        : type;
+}
+
+<h2>Leave requests</h2>
 
 @if (TempData["Succes"] != null)
 {
@@ -17,28 +34,28 @@
 {
     <div class="card mb-3">
         <div class="card-body">
-            <h6 class="card-subtitle mb-3 text-muted">Mon solde de congés payés (@Model.Annee)</h6>
+            <h6 class="card-subtitle mb-3 text-muted">My paid leave balance (@Model.Annee)</h6>
             <div class="row text-center">
-                <div class="col"><div class="fs-4">@Model.Solde.DroitAnnuel</div><small class="text-muted">Droit annuel</small></div>
-                <div class="col"><div class="fs-4">@Model.Solde.JoursPris</div><small class="text-muted">Pris (approuvés)</small></div>
-                <div class="col"><div class="fs-4">@Model.Solde.JoursEnAttente</div><small class="text-muted">En attente</small></div>
-                <div class="col"><div class="fs-4 fw-bold">@Model.Solde.JoursRestants</div><small class="text-muted">Restants</small></div>
+                <div class="col"><div class="fs-4">@Model.Solde.DroitAnnuel</div><small class="text-muted">Annual entitlement</small></div>
+                <div class="col"><div class="fs-4">@Model.Solde.JoursPris</div><small class="text-muted">Taken (approved)</small></div>
+                <div class="col"><div class="fs-4">@Model.Solde.JoursEnAttente</div><small class="text-muted">Pending</small></div>
+                <div class="col"><div class="fs-4 fw-bold">@Model.Solde.JoursRestants</div><small class="text-muted">Remaining</small></div>
             </div>
         </div>
     </div>
 }
 
-<a asp-action="Create" class="btn btn-primary mb-3">Nouvelle demande</a>
+<a asp-action="Create" class="btn btn-primary mb-3">New request</a>
 
 <table class="table">
     <thead>
         <tr>
-            <th>Employé</th>
+            <th>Employee</th>
             <th>Type</th>
-            <th>Début</th>
-            <th>Fin</th>
-            <th>Jours ouvrables</th>
-            <th>Statut</th>
+            <th>Start</th>
+            <th>End</th>
+            <th>Working days</th>
+            <th>Status</th>
             <th>Actions</th>
         </tr>
     </thead>
@@ -52,29 +69,37 @@
                 StatutConge.Refuse => "bg-danger",
                 _ => "bg-secondary"
             };
-            // Affichage seulement : la vraie règle est appliquée par le service
-    var peutDecider = conge.Statut == StatutConge.EnAttente
-        && conge.EmployeId != Model.MonEmployeId
-        && (User.IsInRole("Admin")
-            || (Model.MonEmployeId != null && conge.Employe?.SuperviseurId == Model.MonEmployeId));
 
+            // Display only: the real rule is enforced by the service
+            var peutDecider = conge.Statut == StatutConge.EnAttente
+                && conge.EmployeId != Model.MonEmployeId
+                && (User.IsInRole("Admin")
+                    || (Model.MonEmployeId != null && conge.Employe?.SuperviseurId == Model.MonEmployeId));
 
+            var peutAnnuler = conge.Statut == StatutConge.EnAttente
+                && conge.EmployeId == Model.MonEmployeId;
 
             <tr>
                 <td>@conge.Employe?.NomEmployes</td>
-                <td>@conge.Type</td>
+                <td>@TypeLabel(conge.Type)</td>
                 <td>@conge.DateDebut.ToString("yyyy-MM-dd")</td>
                 <td>@conge.DateFin.ToString("yyyy-MM-dd")</td>
                 <td>@OutilsDates.CompterJoursOuvrables(conge.DateDebut, conge.DateFin)</td>
-                <td><span class="badge @badge">@conge.Statut</span></td>
+                <td><span class="badge @badge">@StatusLabel(conge.Statut)</span></td>
                 <td>
                     @if (peutDecider)
                     {
                         <form asp-action="Approuver" asp-route-id="@conge.Id" method="post" style="display:inline">
-                            <button type="submit" class="btn btn-sm btn-success">Approuver</button>
+                            <button type="submit" class="btn btn-sm btn-success">Approve</button>
                         </form>
                         <form asp-action="Refuser" asp-route-id="@conge.Id" method="post" style="display:inline">
-                            <button type="submit" class="btn btn-sm btn-danger">Refuser</button>
+                            <button type="submit" class="btn btn-sm btn-danger">Reject</button>
+                        </form>
+                    }
+                    @if (peutAnnuler)
+                    {
+                        <form asp-action="Annuler" asp-route-id="@conge.Id" method="post" style="display:inline">
+                            <button type="submit" class="btn btn-sm btn-secondary">Cancel</button>
                         </form>
                     }
                 </td>

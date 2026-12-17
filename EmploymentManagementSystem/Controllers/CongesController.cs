@@ -119,12 +119,27 @@ namespace EmploymentManagementSystem.Controllers
             return RedirectToAction(nameof(Index));
         }
 
+        [HttpPost]
+        public async Task<IActionResult> Annuler(int id)
+        {
+            var monId = await GetMonEmployeIdAsync();
+            bool result = await _congeService.AnnulerCongeAsync(id, monId);
+            if (!result)
+                TempData["Erreur"] = "Impossible d'annuler : cette demande est introuvable ou a déjà été traitée.";
+            else
+                TempData["Succes"] = "Demande annulée.";
+            return RedirectToAction(nameof(Index));
+        }
+
         // Retourne l'Id de la fiche employé liée au compte connecté (null si aucune)
         private async Task<int?> GetMonEmployeIdAsync()
         {
             var user = await _userManager.GetUserAsync(User);
             return user?.EmployeId;
         }
+
+
+
 
         private async Task ChargerListesAsync(CongeViewModel viewModel)
         {
@@ -143,5 +158,6 @@ namespace EmploymentManagementSystem.Controllers
             viewModel.EmployesDisponibles = actifs.ToList();
             viewModel.TypesDisponibles = TypeConges.Tous.ToList();
         }
+
     }
 }

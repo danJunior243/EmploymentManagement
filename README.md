@@ -14,6 +14,8 @@ Web application for managing employees: HR records, leave, absences, payroll, ti
 - **Time tracking**: employees record their own working hours, admins can record or correct for anyone; lateness and overtime are computed from the planned schedule (09:00, 8 h per day); filters by employee and period with totals
 - **Dashboard**: overview for admins, personal view for employees
 - **Authentication and roles**: ASP.NET Core Identity with two roles, `Admin` and `Employe`; employees only see their own data
+- **Employee hierarchy**: each employee can have a supervisor (no loops, validated server-side), org chart page, “My team” page.
+- **Leave approval**: the admin or the employee’s direct supervisor can approve or reject a request. Nobody can decide their own request.
 
 ## Tech stack
 

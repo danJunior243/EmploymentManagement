@@ -12,6 +12,7 @@ namespace EmploymentManagement.Data.Entities
         public const string EnAttente = "En attente";
         public const string Approuve = "Approuvé";
         public const string Refuse = "Refusé";
+        public const string Annule = "Annulé";
 
 
     }
