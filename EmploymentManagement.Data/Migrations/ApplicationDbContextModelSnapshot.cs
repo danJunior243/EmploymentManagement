@@ -17,7 +17,7 @@ namespace EmploymentManagement.Data.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.15")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -222,6 +222,66 @@ namespace EmploymentManagement.Data.Migrations
                     b.HasIndex("SuperviseurId");
 
                     b.ToTable("Employes");
+                });
+
+            modelBuilder.Entity("EmploymentManagement.Data.Entities.Formation", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("Actif")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("text");
+
+                    b.Property<int>("DureeHeures")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Titre")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Formations");
+                });
+
+            modelBuilder.Entity("EmploymentManagement.Data.Entities.InscriptionFormation", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime?>("DateCompletion")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("DateInscription")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("EmployeId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("FormationId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Statut")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FormationId");
+
+                    b.HasIndex("EmployeId", "FormationId")
+                        .IsUnique();
+
+                    b.ToTable("InscriptionsFormations");
                 });
 
             modelBuilder.Entity("EmploymentManagement.Data.Entities.Paie", b =>
@@ -467,6 +527,25 @@ namespace EmploymentManagement.Data.Migrations
                     b.Navigation("Superviseur");
                 });
 
+            modelBuilder.Entity("EmploymentManagement.Data.Entities.InscriptionFormation", b =>
+                {
+                    b.HasOne("EmploymentManagement.Data.Entities.Employe", "Employe")
+                        .WithMany()
+                        .HasForeignKey("EmployeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("EmploymentManagement.Data.Entities.Formation", "Formation")
+                        .WithMany("Inscriptions")
+                        .HasForeignKey("FormationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Employe");
+
+                    b.Navigation("Formation");
+                });
+
             modelBuilder.Entity("EmploymentManagement.Data.Entities.Paie", b =>
                 {
                     b.HasOne("EmploymentManagement.Data.Entities.Employe", "Employe")
@@ -554,6 +633,11 @@ namespace EmploymentManagement.Data.Migrations
                     b.Navigation("ListePaie");
 
                     b.Navigation("Subordonnes");
+                });
+
+            modelBuilder.Entity("EmploymentManagement.Data.Entities.Formation", b =>
+                {
+                    b.Navigation("Inscriptions");
                 });
 #pragma warning restore 612, 618
         }

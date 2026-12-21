@@ -25,6 +25,8 @@ namespace EmploymentManagement.Data
         public DbSet<Absences> Absences { get; set; }
         public DbSet<Paie> Paies { get; set; }
         public DbSet<Pointage> Pointages { get; set; }
+        public DbSet<Formation> Formations { get; set; }
+        public DbSet<InscriptionFormation> InscriptionsFormations { get; set; }
 
 
 
@@ -41,6 +43,7 @@ namespace EmploymentManagement.Data
             modelBuilder.Entity<Paie>().Property(p => p.Deductions).HasPrecision(10, 2);
             modelBuilder.Entity<Paie>().Property(p => p.NetAPayer).HasPrecision(10, 2);
             modelBuilder.Entity<Absences>().Property(a => a.Duree).HasPrecision(10, 2);
+
 
             // Un employé ne peut avoir qu'une seule paie par mois
             modelBuilder.Entity<Paie>()
@@ -64,7 +67,20 @@ namespace EmploymentManagement.Data
                 .WithMany(e => e.Subordonnes)
                 .HasForeignKey(e => e.SuperviseurId)
                 .OnDelete(DeleteBehavior.Restrict);
+            // 1. Règle 2: pas de double inscription (garantie par la base)
 
+            modelBuilder.Entity<InscriptionFormation>()
+               .HasIndex(i => new { i.EmployeId, i.FormationId })
+               .IsUnique();
+
+
+
+            // 2. On ne supprime pas une formation qui a des inscriptions
+            modelBuilder.Entity<InscriptionFormation>()
+                .HasOne(i => i.Formation)
+                .WithMany(f => f.Inscriptions)
+                .HasForeignKey(i => i.FormationId)
+                .OnDelete(DeleteBehavior.Restrict);
 
 
         }
