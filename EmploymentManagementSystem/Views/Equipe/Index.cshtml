@@ -21,6 +21,8 @@ else
                 <th>Department</th>
                 <th class="text-center">Pending leave requests</th>
                 <th class="text-center">Absences this month</th>
+                <th class="text-center">Trainings in progress</th>
+                <th class="text-center">Trainings completed</th>
             </tr>
         </thead>
         <tbody>
@@ -44,6 +46,26 @@ else
                         @if (membre.AbsencesCeMois > 0)
                         {
                             <span class="badge bg-secondary">@membre.AbsencesCeMois</span>
+                        }
+                        else
+                        {
+                            <span class="text-muted">-</span>
+                        }
+                    </td>
+                    <td class="text-center">
+                        @if (membre.FormationsEnCours > 0)
+                        {
+                            <span class="badge bg-info text-dark">@membre.FormationsEnCours</span>
+                        }
+                        else
+                        {
+                            <span class="text-muted">-</span>
+                        }
+                    </td>
+                    <td class="text-center">
+                        @if (membre.FormationsTerminees > 0)
+                        {
+                            <span class="badge bg-success">@membre.FormationsTerminees</span>
                         }
                         else
                         {

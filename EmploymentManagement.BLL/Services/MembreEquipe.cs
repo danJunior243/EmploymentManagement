@@ -2,5 +2,6 @@
 
 namespace EmploymentManagement.BLL.Services;
 
-public record MembreEquipe(Employe Employe, int CongesEnAttente, int AbsencesCeMois);
+public record MembreEquipe(Employe Employe, int CongesEnAttente, int AbsencesCeMois,
+         int FormationsEnCours, int FormationsTerminees);
 

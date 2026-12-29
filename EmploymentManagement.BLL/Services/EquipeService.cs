@@ -28,6 +28,20 @@ namespace EmploymentManagement.BLL.Services
 
             var ids = equipe.Select(e => e.Id).ToList();
 
+
+
+            var formations=await _context.InscriptionsFormations
+                .Where(i => ids.Contains(i.EmployeId))
+                .GroupBy(i => new { i.EmployeId, i.Statut })
+                .Select(g => new { g.Key.EmployeId, g.Key.Statut, Nb = g.Count() })
+                .ToListAsync();
+            var formationsEnCours = formations
+                .Where(f => f.Statut == StatutInscription.Inscrit)
+                .ToDictionary(f => f.EmployeId, f => f.Nb);
+            var formationsTerminees = formations
+                .Where(f => f.Statut == StatutInscription.Termine)
+                .ToDictionary(f => f.EmployeId, f => f.Nb);
+
             // 2. Congés en attente, comptés par employé (une seule requête pour toute l'équipe)
             var congesEnAttente = await _context.Conges
                 .Where(c => ids.Contains(c.EmployeId) && c.Statut == StatutConge.EnAttente)
@@ -53,7 +67,9 @@ namespace EmploymentManagement.BLL.Services
             return equipe.Select(e => new MembreEquipe(
                 e,
                 congesEnAttente.GetValueOrDefault(e.Id),
-                absencesCeMois.GetValueOrDefault(e.Id)
+                absencesCeMois.GetValueOrDefault(e.Id),
+                formationsEnCours.GetValueOrDefault(e.Id),
+                formationsTerminees.GetValueOrDefault(e.Id)
             )).ToList();
         }
 
