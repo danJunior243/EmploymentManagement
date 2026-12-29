@@ -37,6 +37,9 @@
                             <li class="nav-item"><a class="nav-link text-dark" asp-controller="Pointages" asp-action="Index">Time tracking</a></li>
                             <li class="nav-item"><a class="nav-link text-dark" asp-controller="Organigramme" asp-action="Index">Org chart</a></li>
                             <li class="nav-item"><a class="nav-link text-dark" asp-controller="Equipe" asp-action="Index">My team</a></li>
+                            <li class="nav-item"><a class="nav-link text-dark" asp-controller="Formations" asp-action="Index">Trainings</a></li>
+                            <li class="nav-item"><a class="nav-link text-dark" asp-controller="Formations" asp-action="MesFormations">My Trainings</a></li>
+
                         }
 
                         @if (User.IsInRole("Admin"))

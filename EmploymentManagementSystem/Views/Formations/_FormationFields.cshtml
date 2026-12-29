@@ -1,0 +1,21 @@
+﻿@model EmploymentManagementSystem.Models.FormationViewModel
+
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+<div class="mb-3">
+    <label asp-for="Titre" class="form-label">Title</label>
+    <input asp-for="Titre" class="form-control" />
+    <span asp-validation-for="Titre" class="text-danger"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="Description" class="form-label">Description</label>
+    <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+    <span asp-validation-for="Description" class="text-danger"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="DureeHeures" class="form-label">Duration (hours)</label>
+    <input asp-for="DureeHeures" type="number" min="1" class="form-control" />
+    <span asp-validation-for="DureeHeures" class="text-danger"></span>
+</div>

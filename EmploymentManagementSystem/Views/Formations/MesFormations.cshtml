@@ -1,0 +1,68 @@
+﻿@using EmploymentManagement.Data.Entities
+@model List<InscriptionFormation>
+
+@functions {
+    // Display only: the stored values stay in French
+    static string StatusLabel(string statut) => statut switch
+    {
+        StatutInscription.Inscrit => "In progress",
+        StatutInscription.Termine => "Completed",
+        _ => statut
+    };
+}
+
+<h2>My trainings</h2>
+
+@if (TempData["Succes"] != null)
+{
+    <div class="alert alert-success">@TempData["Succes"]</div>
+}
+@if (TempData["Erreur"] != null)
+{
+    <div class="alert alert-danger">@TempData["Erreur"]</div>
+}
+
+@if (!Model.Any())
+{
+    <p class="text-muted">You are not enrolled in any training yet.</p>
+    <a asp-action="Index" class="btn btn-primary">Browse trainings</a>
+}
+else
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Training</th>
+                <th>Duration (hours)</th>
+                <th>Enrolled on</th>
+                <th>Status</th>
+                <th>Completed on</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var i in Model)
+            {
+                <tr>
+                    <td>@i.Formation.Titre</td>
+                    <td>@i.Formation.DureeHeures</td>
+                    <td>@i.DateInscription.ToString("yyyy-MM-dd")</td>
+                    <td>
+                        <span class="badge @(i.Statut == StatutInscription.Termine ? "bg-success" : "bg-info text-dark")">
+                            @StatusLabel(i.Statut)
+                        </span>
+                    </td>
+                    <td>@(i.DateCompletion?.ToString("yyyy-MM-dd") ?? "—")</td>
+                    <td>
+                        @if (i.Statut == StatutInscription.Inscrit)
+                        {
+                            <form asp-action="Terminer" asp-route-id="@i.Id" method="post" style="display:inline">
+                                <button type="submit" class="btn btn-sm btn-success">Mark as completed</button>
+                            </form>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

@@ -1,0 +1,87 @@
+﻿@model EmploymentManagementSystem.Models.FormationsIndexViewModel
+
+<h2>Trainings</h2>
+
+@if (TempData["Succes"] != null)
+{
+    <div class="alert alert-success">@TempData["Succes"]</div>
+}
+@if (TempData["Erreur"] != null)
+{
+    <div class="alert alert-danger">@TempData["Erreur"]</div>
+}
+
+@if (User.IsInRole("Admin"))
+{
+    <a asp-action="Create" class="btn btn-primary mb-3">New training</a>
+}
+
+@if (!Model.Formations.Any())
+{
+    <p class="text-muted">No trainings available.</p>
+}
+else
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Title</th>
+                <th>Description</th>
+                <th>Duration (hours)</th>
+                @if (User.IsInRole("Admin"))
+                {
+                    <th>Status</th>
+                }
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var f in Model.Formations)
+            {
+                <tr>
+                    <td>@f.Titre</td>
+                    <td>@f.Description</td>
+                    <td>@f.DureeHeures</td>
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <td>
+                            @if (f.Actif)
+                            {
+                                <span class="badge bg-success">Active</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary">Inactive</span>
+                            }
+                        </td>
+                    }
+                    <td>
+                        @if (User.IsInRole("Admin"))
+                        {
+                            <a asp-action="Edit" asp-route-id="@f.Id" class="btn btn-sm btn-outline-secondary">Edit</a>
+                            <form asp-action="ToggleActif" asp-route-id="@f.Id" method="post" style="display:inline">
+                                <button type="submit" class="btn btn-sm btn-outline-warning">
+                                    @(f.Actif ? "Deactivate" : "Activate")
+                                </button>
+                            </form>
+                        }
+
+                        @if (Model.PeutSinscrire && f.Actif)
+                        {
+                            if (Model.FormationsInscrites.Contains(f.Id))
+                            {
+                                <span class="badge bg-info text-dark">Enrolled</span>
+                            }
+                            else
+                            {
+                                <form asp-action="Inscrire" asp-route-id="@f.Id" method="post" style="display:inline">
+                                    <button type="submit" class="btn btn-sm btn-success">Enroll</button>
+                                </form>
+                            }
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
