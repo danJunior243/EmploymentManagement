@@ -27,6 +27,7 @@ namespace EmploymentManagement.Data
         public DbSet<Pointage> Pointages { get; set; }
         public DbSet<Formation> Formations { get; set; }
         public DbSet<InscriptionFormation> InscriptionsFormations { get; set; }
+        public DbSet<JournalAudit> JournalAudits { get; set; }
 
 
 
@@ -81,6 +82,14 @@ namespace EmploymentManagement.Data
                 .WithMany(f => f.Inscriptions)
                 .HasForeignKey(i => i.FormationId)
                 .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<JournalAudit>(entity =>
+            {
+                entity.HasIndex(j => j.DateUtc);
+                entity.Property(j => j.Action).HasMaxLength(100);
+                entity.Property(j => j.Entite).HasMaxLength(100);
+                entity.Property(j => j.UtilisateurNom).HasMaxLength(256);
+            });
 
 
         }

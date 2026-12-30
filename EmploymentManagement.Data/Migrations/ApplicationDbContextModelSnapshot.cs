@@ -284,6 +284,48 @@ namespace EmploymentManagement.Data.Migrations
                     b.ToTable("InscriptionsFormations");
                 });
 
+            modelBuilder.Entity("EmploymentManagement.Data.Entities.JournalAudit", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Action")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<DateTime>("DateUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Details")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Entite")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<int?>("EntiteId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("UtilisateurId")
+                        .HasColumnType("text");
+
+                    b.Property<string>("UtilisateurNom")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DateUtc");
+
+                    b.ToTable("JournalAudits");
+                });
+
             modelBuilder.Entity("EmploymentManagement.Data.Entities.Paie", b =>
                 {
                     b.Property<int>("Id")
