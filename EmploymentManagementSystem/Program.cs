@@ -25,6 +25,7 @@ builder.Services.AddScoped<DashboardService>();
 builder.Services.AddScoped<PointageService>();
 builder.Services.AddScoped<EquipeService>();
 builder.Services.AddScoped<FormationService>();
+builder.Services.AddScoped<AuditService>();
 
 builder.Services.Configure<ForwardedHeadersOptions>(options =>
 {

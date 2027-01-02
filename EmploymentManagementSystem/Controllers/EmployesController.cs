@@ -3,6 +3,8 @@ using EmploymentManagement.Data.Entities;
 using EmploymentManagementSystem.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
+using System.Security.Claims;
+
 namespace EmploymentManagementSystem.Controllers
 {
     [Authorize(Roles = "Admin")]
@@ -11,12 +13,14 @@ namespace EmploymentManagementSystem.Controllers
         
         private readonly EmployeService _employeService;
         private readonly DepartementService _departementService;
+        private readonly AuditService _auditService;
 
         //Initialisation des objets dans le constructeur 
-        public EmployesController(EmployeService employeService, DepartementService departementService)
+        public EmployesController(EmployeService employeService, DepartementService departementService, AuditService auditService)
         {
             _employeService = employeService;
             _departementService = departementService;
+            _auditService = auditService;
         }
 
         //Ici on affiche les details d'un employé
@@ -148,13 +152,26 @@ namespace EmploymentManagementSystem.Controllers
         {
             var (succes, erreur) = await _employeService.ArchiveEmployeAsync(id);
 
-            if (succes)
-                TempData["Succes"] = "Employee archived.";
-            else
+            if (!succes)
                 TempData["Erreur"] = erreur;
+            else
+            {
+                await _auditService.EnregistrerAsync(
+                    User.FindFirstValue(ClaimTypes.NameIdentifier),
+                    User.Identity?.Name ?? "unknown",
+                    ActionAudit.EmployeArchive,
+                    "Employe",
+                    id,
+                    "Employee Archived");
+                TempData["Succes"] = "Employee archived.";
+
+
+
+            }
 
             return RedirectToAction(nameof(Index));
         }
+
 
 
 
